@@ -1,0 +1,7 @@
+--- a/src/Program.cs
++++ b/src/Program.cs
+@@
+             ReadOnlyTools.RegisterAll(tools, host);
+             EditingTools.RegisterAll(tools, host);
++            GeometryInspectionTools.RegisterAll(tools, host);
+             return tools;
