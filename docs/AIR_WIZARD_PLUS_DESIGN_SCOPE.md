@@ -68,7 +68,7 @@ The original server already provides document creation/open/save/export, sketch 
 | Priority | Tool group | Target tools |
 |---|---|---|
 | P0 | Reference and model inspection | Existing: sw_get_features, sw_get_assembly_components, sw_get_active_document. Added source: sw_get_mass_properties, sw_inspect_solid_bodies, sw_get_solid_body_geometry, sw_get_component_transforms |
-| P0 | Reliable part construction | sw_sketch_add_relation, sw_add_sketch_dimension, sw_get_sketch_dof, sw_create_reference_axis, sw_create_reference_plane, sw_extrude_boss, sw_extrude_cut, sw_revolve, sw_shell, sw_sweep, sw_loft, sw_add_hole_wizard, sw_add_draft, sw_add_rib |
+| P0 | Reliable part construction | sw_apply_sketch_relation (added source; live verification pending), sw_add_sketch_dimension, sw_get_sketch_dof, sw_create_reference_axis, sw_create_reference_plane, sw_extrude_boss, sw_extrude_cut, sw_revolve, sw_shell, sw_sweep, sw_loft, sw_add_hole_wizard, sw_add_draft, sw_add_rib |
 | P0 | Solid-body operations | sw_split_body, sw_combine_bodies, sw_move_copy_body, sw_mirror_body, sw_mirror_features, sw_linear_pattern, sw_circular_pattern |
 | P0 | Assembly construction | Existing: sw_new_document (Assembly), sw_add_component, sw_add_mate. Added source: sw_add_components_at_positions, sw_get_component_transforms, sw_get_component_tree, sw_add_radial_components. Still backlog: sw_transform_component, sw_add_advanced_mate, sw_edit_mate, sw_pattern_components, sw_replace_component |
 | P0 | Verification | Added source: sw_rebuild_and_validate (rebuild/feature-tree diagnostics only). Still backlog: sw_check_interference, sw_check_clearance, sw_check_mate_dof, sw_check_component_envelope |
