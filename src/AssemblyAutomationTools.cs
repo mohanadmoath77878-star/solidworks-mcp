@@ -133,6 +133,32 @@ namespace SolidWorksMcp
                     };
                 }));
 
+            Add(tools, "sw_get_component_tree",
+                "Return the hierarchical component tree of the active Assembly, including component names, paths, suppression state and child counts. Read-only.",
+                ToolSchema.Obj(null),
+                args => host.RunOnSta(() =>
+                {
+                    ISldWorks sw = host.GetConnectedApp(out _);
+                    IModelDoc2 doc = SwHelpers.RequireActiveDoc(sw);
+                    if (doc.GetType() != (int)swDocumentTypes_e.swDocASSEMBLY)
+                        throw new InvalidOperationException("Active document is not an Assembly.");
+                    IAssemblyDoc assembly = (IAssemblyDoc)doc;
+                    object raw = assembly.GetComponents(true);
+                    object[] roots = raw as object[];
+                    var tree = new List<Dictionary<string, object>>();
+                    if (roots != null)
+                    {
+                        foreach (object item in roots)
+                        {
+                            IComponent2 component = item as IComponent2;
+                            if (component != null) tree.Add(DescribeComponentTree(component, 0));
+                        }
+                    }
+                    return new Dictionary<string, object> {
+                        { "document", doc.GetTitle() ?? "" }, { "rootCount", tree.Count }, { "components", tree }
+                    };
+                }));
+
             Add(tools, "sw_get_component_transforms",
                 "Read component transforms in the active Assembly. Returns the SolidWorks transform matrix data when available; read-only.",
                 ToolSchema.Obj(new Dictionary<string, object>
@@ -191,7 +217,7 @@ namespace SolidWorksMcp
                 Name = name,
                 Description = description,
                 InputSchema = schema,
-                ReadOnly = name == "sw_get_component_transforms",
+                ReadOnly = name == "sw_get_component_transforms" || name == "sw_get_component_tree",
                 Handler = handler
             });
         }
