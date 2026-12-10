@@ -105,7 +105,7 @@ namespace SolidWorksMcp
                 }));
         }
 
-            Add(tools, "sw_validate_pneumatic_register",
+            AddReadOnly(tools, "sw_validate_pneumatic_register",
                 "Read-only consistency check for the document pneumatic metadata register. Checks whether each connection endpoint refers to a registered port and reports malformed or self-loop connections. It does not validate pressure, flow, tube sizing or safety.",
                 ToolSchema.Obj(new Dictionary<string, object>()),
                 args => host.RunOnSta(() =>
@@ -188,6 +188,13 @@ namespace SolidWorksMcp
                 if (char.IsLetterOrDigit(ch) || ch == '_' || ch == '-') b.Append(ch);
                 else b.Append('_');
             return b.ToString();
+        }
+
+        private static void AddReadOnly(Dictionary<string, McpToolDef> tools, string name, string description,
+            Dictionary<string, object> schema, Func<Dictionary<string, object>, object> handler)
+        {
+            tools.Add(name, new McpToolDef { Name = name, Description = description,
+                InputSchema = schema, ReadOnly = true, Handler = handler });
         }
 
         private static void Add(Dictionary<string, McpToolDef> tools, string name, string description,
