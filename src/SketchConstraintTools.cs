@@ -19,7 +19,7 @@ namespace SolidWorksMcp
                 Description = "Apply one SolidWorks geometric relation to explicitly named entities in the active sketch. Entity names may be qualified (Line1@Sketch1). Supported relations: horizontal, vertical, coincident, tangent, concentric, parallel, perpendicular, equal, midpoint, fixed, coradial. The operation requires an active editable sketch and may fail if the selected entity types are incompatible.",
                 InputSchema = ToolSchema.Obj(new Dictionary<string, object>
                 {
-                    { "entities", ToolSchema.Prop("array", "Two or more sketch entity names. Each entry must identify a segment or sketch point; qualify with @SketchName when needed.") },
+                    { "entities", ToolSchema.ArrayProp("string", "Two or more sketch entity names. Each entry must identify a segment or sketch point; qualify with @SketchName when needed.") },
                     { "relation", ToolSchema.EnumProp("string", "Geometric relation to apply.", "horizontal", "vertical", "coincident", "tangent", "concentric", "parallel", "perpendicular", "equal", "midpoint", "fixed", "coradial") },
                     { "entityType", ToolSchema.Prop("string", "Optional SolidWorks selection type for all entities, e.g. SKETCHSEGMENT or SKETCHPOINT. Leave blank for automatic selection.") }
                 }, "entities", "relation"),
@@ -32,9 +32,8 @@ namespace SolidWorksMcp
                         throw new InvalidOperationException("Active document must be a Part.");
                     if (doc.SketchManager.ActiveSketch == null)
                         throw new InvalidOperationException("Start editing the target sketch before applying a relation.");
-                    object raw = args.ContainsKey("entities") ? args["entities"] : null;
-                    var list = raw as IList<object>;
-                    if (list == null || list.Count < 2)
+                    List<string> list = JsonHelper.GetStringList(args, "entities");
+                    if (list.Count < 2)
                         throw new ArgumentException("entities must contain at least two entity names.");
                     string relation = JsonHelper.RequireString(args, "relation").Trim().ToUpperInvariant();
                     var allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase) {
@@ -47,9 +46,9 @@ namespace SolidWorksMcp
                     var selected = new List<string>();
                     try
                     {
-                        foreach (object item in list)
+                        foreach (string item in list)
                         {
-                            string name = Convert.ToString(item);
+                            string name = item;
                             if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Entity names cannot be blank.");
                             bool ok = false;
                             if (!string.IsNullOrWhiteSpace(entityType))
