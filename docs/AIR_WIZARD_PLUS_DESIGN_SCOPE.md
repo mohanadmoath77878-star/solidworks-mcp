@@ -4,7 +4,7 @@
 
 The supplied 87.9-second video is a Krones Air Wizard Plus presentation for a Contiform 2 stretch-blow-moulding platform. It shows a rotating multi-station carousel and a station-level vertical stretch/blow assembly. The pneumatic process is presented as pre-blowing, intermediate blowing and final blowing, with intermediate-blow air recycling and stretch-cylinder recycling. The video also labels a new intermediate-blowing valve and an LCS guarantee concept.
 
-This is a visual/process reference, not a manufacturing drawing. It does not provide dimensioned geometry, materials, tolerances, exact valve part numbers, port sizes, pressure-vessel ratings, PLC timing tables, or complete internal routing. Do not infer those as verified facts.
+This is a visual/process reference, not a manufacturing drawing. It does not provide dimensioned geometry, materials, tolerances, exact valve part numbers, port sizes, pressure-vessel ratings, PLC timing tables, or complete internal routing. The project team will choose and document provisional dimensions and assumptions for the CAD concept, then revise them when verified data becomes available. Assumed dimensions must be labelled as assumptions, not manufacturer specifications.
 
 ## Design target
 
@@ -63,14 +63,14 @@ The design must distinguish stationary frame parts from rotating carousel parts.
 
 ## Tool implementation backlog
 
-Names below are target MCP tool names, not claims that they already exist. Implement in small, compilable modules and register them in Program.BuildTools.
+The original server already provides document creation/open/save/export, sketch creation and geometry, sketch dimensions, boss/cut extrudes, revolve, fillet/chamfer, component insertion, basic mates, feature/property inspection and rebuild. This extension branch currently adds source for solid-body inspection, mass-property inspection, batch component placement at explicit XYZ coordinates, and component-transform inspection. The new C# source still requires local compilation and live SolidWorks validation. Other names below remain backlog items, not existing tools. Register implemented extension modules in Program.BuildTools.
 
 | Priority | Tool group | Target tools |
 |---|---|---|
-| P0 | Reference and model inspection | sw_get_document_tree, sw_get_feature_tree, sw_get_component_transform, sw_get_mate_status, sw_get_mass_properties, sw_inspect_solid_bodies, sw_get_solid_body_geometry |
+| P0 | Reference and model inspection | Existing: sw_get_features, sw_get_assembly_components, sw_get_active_document. Added source: sw_get_mass_properties, sw_inspect_solid_bodies, sw_get_solid_body_geometry, sw_get_component_transforms |
 | P0 | Reliable part construction | sw_sketch_add_relation, sw_add_sketch_dimension, sw_get_sketch_dof, sw_create_reference_axis, sw_create_reference_plane, sw_extrude_boss, sw_extrude_cut, sw_revolve, sw_shell, sw_sweep, sw_loft, sw_add_hole_wizard, sw_add_draft, sw_add_rib |
 | P0 | Solid-body operations | sw_split_body, sw_combine_bodies, sw_move_copy_body, sw_mirror_body, sw_mirror_features, sw_linear_pattern, sw_circular_pattern |
-| P0 | Assembly construction | sw_create_assembly, sw_insert_component, sw_transform_component, sw_add_advanced_mate, sw_edit_mate, sw_pattern_components, sw_replace_component, sw_get_component_tree |
+| P0 | Assembly construction | Existing: sw_new_document (Assembly), sw_add_component, sw_add_mate. Added source: sw_add_components_at_positions, sw_get_component_transforms. Still backlog: sw_transform_component, sw_add_advanced_mate, sw_edit_mate, sw_pattern_components, sw_replace_component, sw_get_component_tree |
 | P0 | Verification | sw_rebuild_and_validate, sw_check_interference, sw_check_clearance, sw_check_mate_dof, sw_check_component_envelope |
 | P1 | Rotary and motion | sw_define_motion_motor, sw_create_motion_study, sw_set_motion_keypoint, sw_run_motion_study, sw_export_motion_trace, sw_check_motion_collision |
 | P1 | Pneumatic documentation | sw_create_pneumatic_port, sw_link_pneumatic_ports, sw_export_pneumatic_connection_list, sw_generate_pneumatic_bom |
