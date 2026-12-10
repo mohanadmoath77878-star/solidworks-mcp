@@ -23,7 +23,7 @@ Extension source for the existing SolidWorks MCP server (C# / .NET Framework 4.8
   - `sw_validate_pneumatic_register`: read-only check that connection endpoints reference registered ports and that records are structurally complete.
 - `EngineeringExportTools.cs`
   - `sw_export_assembly_bom_csv`: basic BOM grouped by component path/configuration.
-  - `sw_export_pneumatic_connection_list`: export stored line metadata to CSV.
+  - `sw_export_pneumatic_connection_list`: export stored line metadata to CSV.\n  - `sw_export_pneumatic_port_list`: export stored port metadata to CSV.
 
 Pneumatic records are document-level custom properties. They do not create physical ports/tubing, calculate flow or pressure loss, verify component ratings, or certify safety. The BOM is a basic component listing, not yet a purchasing-grade BOM.
 
