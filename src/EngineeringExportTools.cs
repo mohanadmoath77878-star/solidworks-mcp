@@ -112,6 +112,49 @@ namespace SolidWorksMcp
                 }));
         }
 
+            Add(tools, "sw_export_pneumatic_port_list",
+                "Export document-level PNEU_PORT_* custom properties to CSV. These are registered metadata records, not verified physical ports.",
+                ToolSchema.Obj(new Dictionary<string, object>
+                {
+                    { "outputPath", ToolSchema.Prop("string", "Full output CSV path.") },
+                    { "confirmOverwrite", ToolSchema.Prop("boolean", "Must be true to overwrite an existing file (default false).") }
+                }, "outputPath"),
+                args => host.RunOnSta(() =>
+                {
+                    string path = JsonHelper.RequireString(args, "outputPath");
+                    bool overwrite = JsonHelper.GetBool(args, "confirmOverwrite", false);
+                    PreparePath(path, overwrite);
+                    ISldWorks sw = host.GetConnectedApp(out _);
+                    IModelDoc2 doc = SwHelpers.RequireActiveDoc(sw);
+                    if (doc.GetType() != (int)swDocumentTypes_e.swDocPART &&
+                        doc.GetType() != (int)swDocumentTypes_e.swDocASSEMBLY)
+                        throw new InvalidOperationException("Active document must be a Part or Assembly.");
+                    ICustomPropertyManager mgr = doc.Extension.CustomPropertyManager[""];
+                    object namesObj = null, typesObj = null, valsObj = null, resolvedObj = null, linkObj = null;
+                    int count = mgr.GetAll3(ref namesObj, ref typesObj, ref valsObj, ref resolvedObj, ref linkObj);
+                    string[] names = namesObj as string[];
+                    string[] values = valsObj as string[];
+                    var sb = new StringBuilder();
+                    sb.AppendLine("PropertyName,PortRecord");
+                    int rows = 0;
+                    if (names != null)
+                    {
+                        for (int i = 0; i < count && i < names.Length; i++)
+                        {
+                            if (!names[i].StartsWith("PNEU_PORT_", StringComparison.OrdinalIgnoreCase)) continue;
+                            string value = values != null && i < values.Length ? values[i] : "";
+                            sb.Append(Q(names[i])).Append(',').Append(Q(value)).AppendLine();
+                            rows++;
+                        }
+                    }
+                    File.WriteAllText(path, sb.ToString(), new UTF8Encoding(true));
+                    return new Dictionary<string, object> {
+                        { "exported", true }, { "path", path }, { "portRecords", rows },
+                        { "document", doc.GetTitle() ?? "" },
+                        { "warning", "CSV contains stored custom-property records only; confirm physical port geometry, service, pressure and connection compatibility independently." }
+                    };
+                }));
+
         private static void PreparePath(string path, bool overwrite)
         {
             if (string.IsNullOrWhiteSpace(path)) throw new ArgumentException("outputPath cannot be blank.");
