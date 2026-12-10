@@ -110,7 +110,6 @@ namespace SolidWorksMcp
                         { "warning", "CSV contains stored custom-property records only; verify every endpoint, line size, pressure, flow and schematic independently." }
                     };
                 }));
-        }
 
             Add(tools, "sw_export_pneumatic_port_list",
                 "Export document-level PNEU_PORT_* custom properties to CSV. These are registered metadata records, not verified physical ports.",
@@ -154,6 +153,7 @@ namespace SolidWorksMcp
                         { "warning", "CSV contains stored custom-property records only; confirm physical port geometry, service, pressure and connection compatibility independently." }
                     };
                 }));
+        }
 
         private static void PreparePath(string path, bool overwrite)
         {
