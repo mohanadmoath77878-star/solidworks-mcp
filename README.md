@@ -19,15 +19,15 @@ The original server source and binaries are maintained separately on the user's 
 
 - `sw_get_mass_properties`: read mass, volume, surface area, center of mass, and principal moments of inertia for the active Part or Assembly using SolidWorks system units.
 
-### Assembly automation\n\n`src/AssemblyAutomationTools.cs` adds two tools:\n\n- `sw_add_components_at_positions`: insert multiple instances of a Part/subassembly at supplied XYZ coordinates (mm). The instances retain the source orientation; this is useful for initial station placement, not a substitute for radial orientation or mates.\n- `sw_get_component_transforms`: inspect SolidWorks component transform arrays (read-only).\n\n### Rotary carousel placement\n\n`src/RotaryAssemblyTools.cs` adds `sw_add_radial_components`: insert a repeated station/subassembly around the assembly Z axis using a pitch radius, station count, center, height and start angle. Optional tangential orientation rotates each instance about Z. The source component origin/orientation still needs validation in a disposable assembly.\n\nAll extension source must be compiled and live-tested on the Windows workstation with SolidWorks 2025 before being relied upon.
+### Assembly automation\n\n`src/AssemblyAutomationTools.cs` adds two tools:\n\n- `sw_add_components_at_positions`: insert multiple instances of a Part/subassembly at supplied XYZ coordinates (mm). The instances retain the source orientation; this is useful for initial station placement, not a substitute for radial orientation or mates.\n- `sw_get_component_transforms`: inspect SolidWorks component transform arrays (read-only).\n- `sw_get_component_tree`: inspect the nested component hierarchy (read-only).\n\n### Rotary carousel placement\n\n`src/RotaryAssemblyTools.cs` adds `sw_add_radial_components`: insert a repeated station/subassembly around the assembly Z axis using a pitch radius, station count, center, height and start angle. Optional tangential orientation rotates each instance about Z. The source component origin/orientation still needs validation in a disposable assembly.\n\n### Rebuild diagnostics\n\n`src/ModelValidationTools.cs` adds `sw_rebuild_and_validate`, which rebuilds the active Part/Assembly and reports its feature tree. It is not an interference, clearance, mate-DOF or motion solver.\n\nAll extension source must be compiled and live-tested on the Windows workstation with SolidWorks 2025 before being relied upon.
 
 ## Integrate into the existing project
 
-1. Copy `GeometryInspectionTools.cs`, `MassPropertiesTools.cs`, and `AssemblyAutomationTools.cs`, and `RotaryAssemblyTools.cs` from `src/` into the original project's `src` folder.
+1. Copy `GeometryInspectionTools.cs`, `MassPropertiesTools.cs`, and `AssemblyAutomationTools.cs`, `RotaryAssemblyTools.cs`, and `ModelValidationTools.cs` from `src/` into the original project's `src` folder.
 2. In `Program.cs`, inside `BuildTools(SolidWorksHost host)`, add:
    ```csharp
    GeometryInspectionTools.RegisterAll(tools, host);
-   MassPropertiesTools.RegisterAll(tools, host);\n   AssemblyAutomationTools.RegisterAll(tools, host);\n   RotaryAssemblyTools.RegisterAll(tools, host);
+   MassPropertiesTools.RegisterAll(tools, host);\n   AssemblyAutomationTools.RegisterAll(tools, host);\n   RotaryAssemblyTools.RegisterAll(tools, host);\n   ModelValidationTools.RegisterAll(tools, host);
    ```
 3. Build on the Windows machine with SolidWorks 2025 and its API redistributables.
 4. Keep the previous executable as a rollback copy. Do not replace the active MCP executable until compilation and live tests pass.
