@@ -4,7 +4,7 @@ Extension source for the existing SolidWorks MCP server (C# / .NET Framework 4.8
 
 ## Implemented extension source
 
-- `GeometryInspectionTools.cs`
+- `SketchConstraintTools.cs`\n  - `sw_apply_sketch_relation`: apply an explicit geometric relation to selected named sketch entities.\n- `GeometryInspectionTools.cs`
   - `sw_inspect_solid_bodies`: inspect solid bodies, volume and bounding boxes.
   - `sw_get_solid_body_geometry`: inspect one solid body by index.
 - `MassPropertiesTools.cs`
@@ -42,7 +42,7 @@ Copy these source files from `src/` into the original project's source folder:
 In `Program.cs`, inside `BuildTools(SolidWorksHost host)`, register each module:
 
 ```csharp
-GeometryInspectionTools.RegisterAll(tools, host);
+SketchConstraintTools.RegisterAll(tools, host);\nGeometryInspectionTools.RegisterAll(tools, host);
 MassPropertiesTools.RegisterAll(tools, host);
 AssemblyAutomationTools.RegisterAll(tools, host);
 RotaryAssemblyTools.RegisterAll(tools, host);
