@@ -60,7 +60,7 @@ Build against the workstation's SolidWorks 2025 interop assemblies. Keep a rollb
 
 ## Machine-specific scope
 
-See [docs/AIR_WIZARD_PLUS_DESIGN_SCOPE.md](docs/AIR_WIZARD_PLUS_DESIGN_SCOPE.md) for the machine decomposition, provisional assumptions, engineering backlog and acceptance criteria.
+See [docs/AIR_WIZARD_PLUS_DESIGN_SCOPE.md](docs/AIR_WIZARD_PLUS_DESIGN_SCOPE.md) for the machine decomposition, provisional assumptions and engineering backlog. See [docs/LOCAL_VALIDATION_PLAN.md](docs/LOCAL_VALIDATION_PLAN.md) for the required build, smoke-test and release gates.
 
 ## Verification status
 
