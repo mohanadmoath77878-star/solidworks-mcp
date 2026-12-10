@@ -105,6 +105,61 @@ namespace SolidWorksMcp
                 }));
         }
 
+            Add(tools, "sw_validate_pneumatic_register",
+                "Read-only consistency check for the document pneumatic metadata register. Checks whether each connection endpoint refers to a registered port and reports malformed or self-loop connections. It does not validate pressure, flow, tube sizing or safety.",
+                ToolSchema.Obj(new Dictionary<string, object>()),
+                args => host.RunOnSta(() =>
+                {
+                    ICustomPropertyManager mgr = GetManager(host);
+                    object rawNames = null, rawTypes = null, rawValues = null, rawResolved = null, rawLinks = null;
+                    int count = mgr.GetAll3(ref rawNames, ref rawTypes, ref rawValues, ref rawResolved, ref rawLinks);
+                    string[] names = rawNames as string[];
+                    string[] values = rawValues as string[];
+                    var ports = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    var issues = new List<string>();
+                    var lineRows = new List<KeyValuePair<string, string>>();
+                    if (names != null)
+                    {
+                        for (int i = 0; i < count && i < names.Length; i++)
+                        {
+                            string value = values != null && i < values.Length ? values[i] : "";
+                            if (names[i].StartsWith("PNEU_PORT_", StringComparison.OrdinalIgnoreCase))
+                            {
+                                string component = Field(value, "component");
+                                string port = Field(value, "port");
+                                if (string.IsNullOrWhiteSpace(component) || string.IsNullOrWhiteSpace(port))
+                                    issues.Add("Malformed port record: " + names[i]);
+                                else ports.Add(component + ":" + port);
+                            }
+                            else if (names[i].StartsWith("PNEU_LINE_", StringComparison.OrdinalIgnoreCase))
+                                lineRows.Add(new KeyValuePair<string, string>(names[i], value));
+                        }
+                    }
+                    int checkedLines = 0;
+                    foreach (KeyValuePair<string, string> row in lineRows)
+                    {
+                        checkedLines++;
+                        string from = Field(row.Value, "from");
+                        string to = Field(row.Value, "to");
+                        string circuit = Field(row.Value, "circuit");
+                        if (string.IsNullOrWhiteSpace(from) || string.IsNullOrWhiteSpace(to) || string.IsNullOrWhiteSpace(circuit))
+                        {
+                            issues.Add("Malformed connection record: " + row.Key);
+                            continue;
+                        }
+                        if (string.Equals(from, to, StringComparison.OrdinalIgnoreCase))
+                            issues.Add("Self-loop connection: " + row.Key + " (" + from + ")");
+                        if (!ports.Contains(from)) issues.Add("Unregistered source port in " + row.Key + ": " + from);
+                        if (!ports.Contains(to)) issues.Add("Unregistered destination port in " + row.Key + ": " + to);
+                    }
+                    return new Dictionary<string, object> {
+                        { "valid", issues.Count == 0 }, { "registeredPorts", ports.Count },
+                        { "connectionRecords", checkedLines }, { "issueCount", issues.Count },
+                        { "issues", issues.ToArray() },
+                        { "scope", "Metadata consistency only; not pneumatic design, pressure, flow, sizing or safety validation." }
+                    };
+                }));
+
         private static ICustomPropertyManager GetManager(SolidWorksHost host)
         {
             ISldWorks sw = host.GetConnectedApp(out _);
@@ -113,6 +168,17 @@ namespace SolidWorksMcp
                 doc.GetType() != (int)swDocumentTypes_e.swDocASSEMBLY)
                 throw new InvalidOperationException("Active document must be a Part or Assembly.");
             return doc.Extension.CustomPropertyManager[""];
+        }
+
+        private static string Field(string record, string field)
+        {
+            if (string.IsNullOrEmpty(record)) return "";
+            string prefix = field + "=";
+            string[] parts = record.Split(';');
+            foreach (string part in parts)
+                if (part.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    return part.Substring(prefix.Length).Trim();
+            return "";
         }
 
         private static string Safe(string value)
