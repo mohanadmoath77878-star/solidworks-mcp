@@ -71,7 +71,7 @@ The original server already provides document creation/open/save/export, sketch 
 | P0 | Reliable part construction | sw_sketch_add_relation, sw_add_sketch_dimension, sw_get_sketch_dof, sw_create_reference_axis, sw_create_reference_plane, sw_extrude_boss, sw_extrude_cut, sw_revolve, sw_shell, sw_sweep, sw_loft, sw_add_hole_wizard, sw_add_draft, sw_add_rib |
 | P0 | Solid-body operations | sw_split_body, sw_combine_bodies, sw_move_copy_body, sw_mirror_body, sw_mirror_features, sw_linear_pattern, sw_circular_pattern |
 | P0 | Assembly construction | Existing: sw_new_document (Assembly), sw_add_component, sw_add_mate. Added source: sw_add_components_at_positions, sw_get_component_transforms. Still backlog: sw_transform_component, sw_add_advanced_mate, sw_edit_mate, sw_pattern_components, sw_replace_component, sw_get_component_tree |
-| P0 | Verification | sw_rebuild_and_validate, sw_check_interference, sw_check_clearance, sw_check_mate_dof, sw_check_component_envelope |
+| P0 | Verification | Added source: sw_rebuild_and_validate (rebuild/feature-tree diagnostics only). Still backlog: sw_check_interference, sw_check_clearance, sw_check_mate_dof, sw_check_component_envelope |
 | P1 | Rotary and motion | sw_define_motion_motor, sw_create_motion_study, sw_set_motion_keypoint, sw_run_motion_study, sw_export_motion_trace, sw_check_motion_collision |
 | P1 | Pneumatic documentation | sw_create_pneumatic_port, sw_link_pneumatic_ports, sw_export_pneumatic_connection_list, sw_generate_pneumatic_bom |
 | P1 | Drawings and release | sw_create_drawing, sw_add_drawing_view, sw_add_section_view, sw_add_exploded_view, sw_export_bom, sw_export_drawing_pdf, sw_export_neutral_files |
