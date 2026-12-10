@@ -35,8 +35,10 @@ namespace SolidWorksMcp
                     double tube = JsonHelper.GetDouble(args, "nominalTubeOdMm", -1);
                     string notes = JsonHelper.GetString(args, "notes", "");
                     bool replace = JsonHelper.GetBool(args, "replaceExisting", false);
-                    if (component.Length == 0 || port.Length == 0 || service.Length == 0)
-                        throw new ArgumentException("componentTag, portTag and service cannot be blank.");
+                    ValidateRecordField(component, "componentTag", true);
+                    ValidateRecordField(port, "portTag", true);
+                    ValidateRecordField(service, "service", true);
+                    ValidateRecordField(notes, "notes", false);
                     if (pressure < -0.000001 || tube < -0.000001)
                         throw new ArgumentOutOfRangeException("Nominal pressure and tube OD must be non-negative when supplied.");
                     string key = "PNEU_PORT_" + Safe(component) + "_" + Safe(port);
@@ -83,8 +85,12 @@ namespace SolidWorksMcp
                     string line = JsonHelper.RequireString(args, "lineTag").Trim();
                     double tube = JsonHelper.GetDouble(args, "tubeOdMm", -1);
                     bool replace = JsonHelper.GetBool(args, "replaceExisting", false);
-                    if (fc.Length == 0 || fp.Length == 0 || tc.Length == 0 || tp.Length == 0 || circuit.Length == 0 || line.Length == 0)
-                        throw new ArgumentException("All connection identifiers are required.");
+                    ValidateRecordField(fc, "fromComponent", true);
+                    ValidateRecordField(fp, "fromPort", true);
+                    ValidateRecordField(tc, "toComponent", true);
+                    ValidateRecordField(tp, "toPort", true);
+                    ValidateRecordField(circuit, "circuit", true);
+                    ValidateRecordField(line, "lineTag", true);
                     if (tube < -0.000001) throw new ArgumentOutOfRangeException("tubeOdMm", "Tube OD must be non-negative.");
                     string key = "PNEU_LINE_" + Safe(line);
                     string value = "from=" + fc + ":" + fp + ";to=" + tc + ":" + tp + ";circuit=" + circuit +
@@ -103,7 +109,6 @@ namespace SolidWorksMcp
                         { "resultCode", rc }, { "note", "Metadata only; port existence and pneumatic suitability must be verified separately." }
                     };
                 }));
-        }
 
             AddReadOnly(tools, "sw_validate_pneumatic_register",
                 "Read-only consistency check for the document pneumatic metadata register. Checks whether each connection endpoint refers to a registered port and reports malformed or self-loop connections. It does not validate pressure, flow, tube sizing or safety.",
@@ -159,6 +164,7 @@ namespace SolidWorksMcp
                         { "scope", "Metadata consistency only; not pneumatic design, pressure, flow, sizing or safety validation." }
                     };
                 }));
+        }
 
         private static ICustomPropertyManager GetManager(SolidWorksHost host)
         {
@@ -168,6 +174,20 @@ namespace SolidWorksMcp
                 doc.GetType() != (int)swDocumentTypes_e.swDocASSEMBLY)
                 throw new InvalidOperationException("Active document must be a Part or Assembly.");
             return doc.Extension.CustomPropertyManager[""];
+        }
+
+        private static void ValidateRecordField(string value, string fieldName, bool required)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                if (required) throw new ArgumentException(fieldName + " cannot be blank.");
+                return;
+            }
+            if (value.IndexOf(';') >= 0 || value.IndexOf('=') >= 0 ||
+                value.IndexOf('\r') >= 0 || value.IndexOf('\n') >= 0 ||
+                (fieldName.IndexOf("Component", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 fieldName.IndexOf("Port", StringComparison.OrdinalIgnoreCase) >= 0) && value.IndexOf(':') >= 0)
+                throw new ArgumentException(fieldName + " contains a reserved delimiter (;, =, :, or newline).");
         }
 
         private static string Field(string record, string field)
