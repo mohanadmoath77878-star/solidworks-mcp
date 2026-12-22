@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "solidworks": {
+      "command": "C:\\PATH\\TO\\PROJECT\\SolidWorksMcp.exe",
+      "args": [],
+      "env": {}
+    }
+  }
+}
